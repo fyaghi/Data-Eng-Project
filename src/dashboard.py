@@ -6,13 +6,12 @@ from sklearn.metrics import r2_score
 
 st.set_page_config(page_title="Countries Dashboard", layout="wide")
 
-# Load the data
+
 df = pd.read_csv("data/features/countries_features.csv",
                  keep_default_na=False, na_values=[""])
 predictions = pd.read_csv("data/features/predictions.csv",
                           keep_default_na=False, na_values=[""])
 
-# Same order and same colors in every chart
 sizes = ["Small", "Medium", "Large"]
 regions = sorted(df["region"].unique())
 region_colors = dict(zip(regions, px.colors.qualitative.Safe))
@@ -24,7 +23,7 @@ df["border_type"] = df["is_island"].map({True: "Island",
 st.title("REST Countries Dashboard")
 st.write("Data Engineering Project - Milestone 2")
 
-# Filters in the sidebar
+
 st.sidebar.header("Filters")
 chosen_regions = st.sidebar.multiselect("Region", regions, default=regions)
 chosen_sizes = st.sidebar.multiselect("Size category", sizes, default=sizes)
@@ -40,7 +39,6 @@ if len(data) == 0:
     st.warning("No countries match these filters.")
     st.stop()
 
-# Summary numbers
 col1, col2, col3 = st.columns(3)
 col1.metric("Countries", len(data))
 col2.metric("Total population", format(data["population"].sum() / 1e9, ".2f") + " B")
@@ -50,7 +48,6 @@ tab1, tab2, tab3 = st.tabs(["Map and table", "Findings", "Model"])
 
 
 with tab1:
-    # Name of each option and the column it shows
     options = {
         "Population": "population",
         "Area (km2)": "area_km2",
@@ -62,10 +59,8 @@ with tab1:
     choice = st.selectbox("Color the map by", list(options.keys()))
     column = options[choice]
 
-    # Countries without an ISO code cannot be drawn on the map
     map_data = data[data["cca3"].notnull()].copy()
 
-    # Very skewed columns are colored on a log scale
     if column in ["population", "area_km2", "density"]:
         map_data = map_data[map_data[column] > 0]
         map_data["color"] = np.log10(map_data[column])
@@ -102,7 +97,6 @@ with tab2:
     st.write("These charts change with the filters. The results in our "
              "report use all sovereign countries.")
 
-    # Zero cannot be drawn on a log scale
     chart_data = data[data["population"] > 0]
 
     st.subheader("1. Do islands have smaller populations?")
@@ -164,7 +158,6 @@ with tab3:
                              "predicted_population": "Predicted population (log scale)",
                              "region": "Region"})
 
-    # Points on this line are perfect predictions
     low = test[["population", "predicted_population"]].min().min()
     high = test[["population", "predicted_population"]].max().max()
     fig.add_shape(type="line", x0=low, y0=low, x1=high, y1=high,
