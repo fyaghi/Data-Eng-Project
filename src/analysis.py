@@ -1,6 +1,5 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy import stats
 
 df = pd.read_csv("data/features/countries_features.csv",
                  keep_default_na=False, na_values=[""])
@@ -17,15 +16,15 @@ results = "Sovereign countries used: " + str(len(countries))
 islands = countries[countries["is_island"] == True]["population"]
 bordered = countries[countries["is_island"] == False]["population"]
 
-# Mann-Whitney test compares two groups and works with skewed data
-test = stats.mannwhitneyu(islands, bordered)
-
+# We compare medians because population is skewed
+# and the median is robust to outliers
 results += "\n\nQuestion 1: Island vs bordered countries"
 results += "\nNumber of islands: " + str(len(islands))
 results += "\nNumber of bordered countries: " + str(len(bordered))
 results += "\nMedian island population: " + str(islands.median())
 results += "\nMedian bordered population: " + str(bordered.median())
-results += "\nMann-Whitney p-value: " + format(test.pvalue, ".2e")
+results += "\nIsland Q1 and Q3: " + str(islands.quantile(0.25)) + " and " + str(islands.quantile(0.75))
+results += "\nBordered Q1 and Q3: " + str(bordered.quantile(0.25)) + " and " + str(bordered.quantile(0.75))
 
 plt.figure()
 plt.boxplot([islands, bordered])
@@ -42,9 +41,21 @@ plt.close()
 # medium and large countries?
 sizes = ["Small", "Medium", "Large"]
 
-counts = pd.crosstab(countries["region"], countries["size_category"])[sizes]
-percent = pd.crosstab(countries["region"], countries["size_category"],
-                      normalize="index")[sizes] * 100
+regions = sorted(countries["region"].unique())
+
+counts = pd.DataFrame(index=regions)
+
+for size in sizes:
+    group = countries[countries["size_category"] == size]
+    counts[size] = group.groupby("region")["name_common"].count()
+
+counts = counts.fillna(0).astype(int)
+
+# Percentage of each size inside its region
+percent = pd.DataFrame(index=regions)
+
+for size in sizes:
+    percent[size] = counts[size] / counts.sum(axis=1) * 100
 
 results += "\n\nQuestion 2: Country sizes by region"
 results += "\nCounts:\n" + str(counts)
@@ -62,12 +73,10 @@ plt.close()
 
 # Question 3: How strongly is area related to population?
 # We use the log columns because the original values are very skewed
-r, p = stats.pearsonr(countries["log_area"], countries["log_population"])
+r = countries["log_area"].corr(countries["log_population"])
 
 results += "\n\nQuestion 3: Area and population"
 results += "\nCorrelation (log values): " + str(round(r, 3))
-results += "\nR squared: " + str(round(r ** 2, 3))
-results += "\np-value: " + format(p, ".2e")
 
 plt.figure()
 plt.scatter(countries["area_km2"], countries["population"])

@@ -19,23 +19,28 @@ df["size_category"] = pd.cut(df["population"],
                              labels=["Small", "Medium", "Large"],
                              right=False)
 
-# Places with zero population become missing here,
-# because we cannot divide by zero or take the log of zero
-population = df["population"].where(df["population"] > 0)
-
 # Feature 4: languages_per_million
-df["languages_per_million"] = df["n_languages"] / (population / 1000000)
+# Places with zero population stay missing, because we cannot divide by zero
+df.loc[df["population"] > 0, "languages_per_million"] = df["n_languages"] / (df["population"] / 1000000)
 
 # Feature 5: shares_currency
 # True when at least one other country or territory uses the same currency
-currency_lists = df["currency_codes"].str.split("; ")
-currency_counts = currency_lists.explode().value_counts()
+# Step 1: collect the currency codes of all countries in one list
+all_codes = []
 
+for codes in df["currency_codes"]:
+    for code in codes.split("; "):
+        all_codes.append(code)
+
+# Step 2: count how many times each currency appears
+currency_counts = pd.Series(all_codes).value_counts()
+
+# Step 3: check if any currency of the country appears more than once
 shares = []
 
-for currencies in currency_lists:
+for codes in df["currency_codes"]:
     shared = False
-    for code in currencies:
+    for code in codes.split("; "):
         if code != "Not listed" and currency_counts[code] > 1:
             shared = True
     shares.append(shared)
@@ -43,7 +48,10 @@ for currencies in currency_lists:
 df["shares_currency"] = shares
 
 # Helper columns for the model (not counted as new features)
-df["log_population"] = np.log10(population)
+# Population and area are positively skewed, so we use their log values
+# We cannot take the log of zero, so zero populations stay missing
+has_people = df["population"] > 0
+df.loc[has_people, "log_population"] = np.log10(df.loc[has_people, "population"])
 df["log_area"] = np.log10(df["area_km2"])
 
 df.to_csv("data/features/countries_features.csv", index=False)

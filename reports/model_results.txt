@@ -1,17 +1,12 @@
-Countries used: 201
+Training countries: 160
+Testing countries: 41
 
-Baseline (always the average)
-R squared: -0.016
-Mean absolute error (log10): 0.787
-
-Linear regression
-R squared: 0.763
-Mean absolute error (log10): 0.385
+R squared (training): 0.761
+R squared (testing): 0.808
+Median times off (testing): 1.98
 
 Coefficients
-log_area: 0.6764
-distance_from_equator: -0.001
-is_island: -0.126
-shares_currency: -0.1187
-
-Median times off: 2.02
+log_area: 0.656
+distance_from_equator: -0.0016
+is_island: -0.1864
+shares_currency: -0.143

@@ -21,7 +21,7 @@ dashboard.
 Install the libraries:
 
 ```
-pip install pandas requests matplotlib scipy scikit-learn streamlit plotly
+pip install pandas requests matplotlib scikit-learn streamlit plotly
 ```
 
 ### Milestone 1
@@ -65,7 +65,7 @@ On Windows, use `py` if `python` is not found.
 - Island countries have much smaller populations than countries with land borders.
 - Asia and Africa have the highest share of large countries.
 - Area and population are strongly related (correlation 0.88 on log values).
-- The model has an R squared of 0.76 on log population.
+- The linear regression model has an R squared of 0.81 on the testing data (log population).
 
 ## Folders
 - `data`: raw, cleaned and feature datasets, and model predictions

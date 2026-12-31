@@ -5,27 +5,24 @@ Number of islands: 40
 Number of bordered countries: 161
 Median island population: 444699.0
 Median bordered population: 11365333.0
-Mann-Whitney p-value: 7.09e-10
+Island Q1 and Q3: 109227.25 and 1896079.5
+Bordered Q1 and Q3: 3874993.0 and 34958973.0
 
 Question 2: Country sizes by region
 Counts:
-size_category  Small  Medium  Large
-region                             
-Africa             4      19     32
-Americas          11       9     15
-Asia               5      14     31
-Europe            11      21     15
-Oceania           11       1      2
+          Small  Medium  Large
+Africa        4      19     32
+Americas     11       9     15
+Asia          5      14     31
+Europe       11      21     15
+Oceania      11       1      2
 Percentages:
-size_category  Small  Medium  Large
-region                             
-Africa           7.3    34.5   58.2
-Americas        31.4    25.7   42.9
-Asia            10.0    28.0   62.0
-Europe          23.4    44.7   31.9
-Oceania         78.6     7.1   14.3
+          Small  Medium  Large
+Africa      7.3    34.5   58.2
+Americas   31.4    25.7   42.9
+Asia       10.0    28.0   62.0
+Europe     23.4    44.7   31.9
+Oceania    78.6     7.1   14.3
 
 Question 3: Area and population
 Correlation (log values): 0.877
-R squared: 0.769
-p-value: 2.78e-65

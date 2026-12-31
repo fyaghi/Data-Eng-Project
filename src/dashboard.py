@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from sklearn.metrics import r2_score
 
 st.set_page_config(page_title="Countries Dashboard", layout="wide")
 
@@ -139,23 +140,23 @@ with tab2:
 
 
 with tab3:
-    st.write("A linear regression predicts population from area, distance from "
-             "the equator, being an island and sharing a currency. Each country "
-             "was predicted by a model that did not see it in training. "
-             "The model uses sovereign countries only, so the filters do not "
-             "change this page.")
+    st.write("A multiple linear regression predicts population from area, "
+             "distance from the equator, being an island and sharing a currency. "
+             "We trained it on 80% of the sovereign countries and tested it on "
+             "the other 20%. The filters do not change this page.")
 
-    actual_log = np.log10(predictions["population"])
-    predicted_log = np.log10(predictions["predicted_population"])
-    errors = ((actual_log - predicted_log) ** 2).sum()
-    total = ((actual_log - actual_log.mean()) ** 2).sum()
+    # Evaluate on the testing countries only, which the model did not see
+    test = predictions[predictions["data_split"] == "Testing"]
+    r2 = r2_score(np.log10(test["population"]),
+                  np.log10(test["predicted_population"]))
 
-    col1, col2 = st.columns(2)
-    col1.metric("R squared (log scale)", format(1 - errors / total, ".2f"))
-    col2.metric("Typical error", format(predictions["times_off"].median(), ".1f") + " times")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Testing countries", len(test))
+    col2.metric("R squared (log scale)", format(r2, ".2f"))
+    col3.metric("Typical error", format(test["times_off"].median(), ".1f") + " times")
 
-    st.subheader("Actual and predicted population")
-    fig = px.scatter(predictions, x="population", y="predicted_population",
+    st.subheader("Actual and predicted population (testing countries)")
+    fig = px.scatter(test, x="population", y="predicted_population",
                      color="region", log_x=True, log_y=True,
                      hover_name="name_common",
                      color_discrete_map=region_colors,
@@ -164,8 +165,8 @@ with tab3:
                              "region": "Region"})
 
     # Points on this line are perfect predictions
-    low = predictions[["population", "predicted_population"]].min().min()
-    high = predictions[["population", "predicted_population"]].max().max()
+    low = test[["population", "predicted_population"]].min().min()
+    high = test[["population", "predicted_population"]].max().max()
     fig.add_shape(type="line", x0=low, y0=low, x1=high, y1=high,
                   line=dict(color="gray", dash="dash"))
     st.plotly_chart(fig)
@@ -175,6 +176,8 @@ with tab3:
     names = sorted(predictions["name_common"])
     country = st.selectbox("Country", names, index=names.index("Jordan"))
     row = predictions[predictions["name_common"] == country].iloc[0]
+
+    st.write("This country was in the " + row["data_split"].lower() + " data.")
 
     col1, col2, col3 = st.columns(3)
     col1.metric("Actual population", format(row["population"], ",.0f"))
