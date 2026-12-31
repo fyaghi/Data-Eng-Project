@@ -1,7 +1,7 @@
 # AI Usage Disclosure – Milestone 2
 
-**Tool used:** Claude (Anthropic)
-**Version:** Claude Opus 5.6
+**Tool used:** Chat gpt
+**Version:** plus
 **Used by:** Yahia Fawwaz, Feras Yaghi, Joud Himo
 **Date:** 29/12/2026 - 31/12/2026
 
@@ -30,4 +30,4 @@
 
 | File | Tool | What it covers |
 |---|---|---|
-| transcript.pdf | Claude Opus 5.6 | The full conversation for Milestone 2: planning, features, analysis, model, dashboard, report, GitHub upload and checking the code against the lecture slides |
+| transcript.pdf | The full conversation for Milestone 2: planning, features, analysis, model, dashboard, report, GitHub upload and checking the code against the lecture slides |
